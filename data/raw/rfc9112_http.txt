@@ -1,0 +1,35 @@
+# RFC 9112 / RFC 9113 / RFC 9114: Hypertext Transfer Protocol Evolution (HTTP/1.1, HTTP/2, HTTP/3)
+
+## 1. HTTP/1.1 (RFC 9112)
+HTTP/1.1 is a text-based, stateless application layer protocol operating over TCP (standard port 80 for HTTP, port 443 for HTTPS over TLS).
+
+Key Features:
+- Persistent Connections (`Connection: keep-alive`): Reuses a single TCP connection for multiple sequential HTTP requests and responses, avoiding repeated 3-way handshake overhead.
+- Chunked Transfer Encoding (`Transfer-Encoding: chunked`): Allows a server to stream dynamically generated content in chunks without knowing the total `Content-Length` in advance.
+- Pipelining: Clients can issue multiple HTTP requests without waiting for previous responses. However, responses must still be returned in the exact order requested.
+
+Critical Limitation — Head-of-Line (HOL) Blocking at Application Layer:
+If an early HTTP request (e.g., a slow dynamic database query) takes a long time to compute, subsequent responses are queued behind it and blocked on the same TCP connection. Browsers mitigated this by opening 6 parallel TCP connections per host, which exacerbated server resource usage and network congestion.
+
+## 2. HTTP/2 (RFC 9113)
+HTTP/2 was developed to resolve HTTP/1.1 performance bottlenecks without altering application semantics (HTTP methods GET, POST, status codes 200, 404, headers remain identical).
+
+Core Architectural Innovations:
+1. Binary Framing Layer: Replaced plain-text delimiters with structured binary frames (HEADERS, DATA, SETTINGS, PING, RST_STREAM). Enables easier parsing and lower error rates.
+2. Multiplexing over a Single TCP Connection:
+   - A single TCP connection is split into multiple bidirectional logical streams.
+   - Requests and responses are broken into frames and interleaved concurrently across streams.
+   - Completely eliminates HTTP/1.1 application-layer Head-of-Line blocking.
+3. Header Compression (HPACK): HTTP/1.1 headers often contained redundant cookies and user-agent strings. HPACK uses indexed static and dynamic dictionaries plus Huffman coding to compress headers significantly.
+4. Stream Prioritization and Server Push: Clients can assign weights and dependencies to streams (e.g., prioritize CSS/JS over background images). Servers can preemptively push resources (Server Push) believed necessary for rendering.
+
+Remaining Bottleneck — Transport Layer Head-of-Line Blocking:
+Because all multiplexed streams share a single underlying TCP connection, if one IP packet is dropped on the network, TCP pauses delivery of all streams until the missing segment is retransmitted. Thus, on lossy Wi-Fi or cellular connections, HTTP/2 can perform worse than multiple HTTP/1.1 TCP connections.
+
+## 3. HTTP/3 and QUIC (RFC 9114 / RFC 9000)
+HTTP/3 completely redesigns the transport foundation by replacing TCP and TLS with QUIC running on top of UDP (port 443).
+
+Key Capabilities:
+1. True Stream Independence: QUIC implements multiplexed streams directly at the transport layer over UDP. If packet loss occurs on Stream 3, Stream 1 and Stream 2 continue uninterrupted without waiting.
+2. Fast Connection Handshake (0-RTT and 1-RTT): QUIC integrates the cryptographic handshake (TLS 1.3) into the transport handshake. Initial connections complete in 1 RTT; repeat connections achieve 0-RTT, sending data in the very first flight of packets.
+3. Connection Migration: TCP identifies connections by the 4-tuple (Src IP, Src Port, Dst IP, Dst Port). If a smartphone switches from Wi-Fi to 4G/5G, the IP changes, terminating all active TCP connections. In contrast, QUIC uses a 64-bit Connection ID (CID), allowing active downloads and calls to migrate seamlessly across networks without reconnecting.

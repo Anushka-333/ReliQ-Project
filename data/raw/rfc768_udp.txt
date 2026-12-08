@@ -1,0 +1,35 @@
+# RFC 768: User Datagram Protocol (UDP) Specification
+
+## 1. Overview and Philosophy
+The User Datagram Protocol (UDP) is defined in RFC 768. It is a lightweight, connectionless, unreliable transport layer protocol that provides a minimal abstraction layer over the Internet Protocol (IP). 
+
+Unlike TCP, UDP does not guarantee:
+- Delivery (packets may be dropped or lost).
+- Ordering (packets may arrive out of order).
+- Duplicate protection (duplicate packets may be delivered to the application).
+- Flow control or congestion control (UDP sends packets as fast as the application generates them).
+
+Despite the lack of reliability, UDP offers critical architectural advantages:
+1. No Connection Overhead: No three-way handshake delays (0-RTT startup latency).
+2. Minimal Header Size: Fixed 8 bytes compared to TCP's 20-60 bytes, reducing bandwidth consumption.
+3. No Head-of-Line (HOL) Blocking: If one packet is dropped, independent packets behind it are still delivered immediately to the application.
+4. Predictable Transmission Rate: Suitable for real-time systems where timely delivery of fresh data is preferable to retransmitting stale data.
+
+## 2. UDP Header Format
+The UDP header consists of exactly 4 fields, each 16 bits (2 bytes) long, resulting in a fixed 8-byte header:
+1. Source Port (16 bits): Port number of the sending process. If not used, it is set to zero.
+2. Destination Port (16 bits): Port number of the receiving process. Used to demultiplex the incoming datagram to the correct application socket.
+3. Length (16 bits): The length in octets (bytes) of this user datagram, including the 8-byte header and data payload. Minimum value is 8 (header with zero data). Maximum theoretical value is 65,535 bytes (though constrained in practice by MTU and IP packet limits).
+4. Checksum (16 bits): Error-detection field covering the 8-byte UDP header, the UDP data payload, and a 96-bit IP pseudo-header. On IPv4, UDP checksum calculation is optional (though strongly recommended); on IPv6, the UDP checksum is mandatory.
+
+## 3. Demultiplexing in UDP vs TCP
+- UDP Socket Binding: A UDP socket is uniquely identified by a 2-tuple: (Destination IP Address, Destination Port Number). Datagrams arriving with different source IP addresses or source ports but identical destination IP and destination port will be delivered to the same socket.
+- TCP Socket Binding: In contrast, a TCP socket is identified by a 4-tuple: (Source IP, Source Port, Destination IP, Destination Port). Each TCP connection is bound to a distinct socket.
+
+## 4. Typical Applications of UDP
+UDP is the transport protocol of choice for:
+- Domain Name System (DNS, RFC 1035): Small, single-request/single-response queries (port 53).
+- Dynamic Host Configuration Protocol (DHCP): Bootstrapping IP configuration before an IP address is assigned (ports 67/68).
+- Real-Time Multimedia: VoIP (RTP/RTCP), video conferencing (WebRTC), and online gaming where low latency is critical.
+- Network Management: Simple Network Management Protocol (SNMP, ports 161/162).
+- Modern Web Transport: HTTP/3 is built on QUIC (RFC 9000), which operates directly over UDP to eliminate TCP head-of-line blocking and achieve 0-RTT handshakes.

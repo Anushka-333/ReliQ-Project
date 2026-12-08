@@ -1,0 +1,77 @@
+# RFC 9293: Transmission Control Protocol (TCP) Specification
+
+## 1. Overview and Design Goals
+The Transmission Control Protocol (TCP) is a connection-oriented, reliable, full-duplex byte-stream transport layer protocol designed to operate over the Internet Protocol (IP). TCP provides end-to-end communication between hosts by establishing a logical connection before any user data is exchanged.
+
+The primary responsibilities of TCP include:
+1. Reliable Data Transfer: TCP guarantees that data delivered to the application layer is identical to data sent by the peer, free of duplicates, and ordered correctly.
+2. Connection Establishment and Termination: Graceful stateful session setup (three-way handshake) and teardown (four-way handshake).
+3. Flow Control: Preventing a fast sender from overwhelming a slow receiver using the Sliding Window protocol.
+4. Congestion Control: Preventing the network infrastructure (routers, switches, links) from becoming overloaded using dynamic congestion window adjustments.
+
+## 2. TCP Segment Header Format
+A TCP segment consists of a header followed by optional data. The standard TCP header is 20 octets (bytes) long when no options are present, and can extend up to 60 bytes with options:
+- Source Port (16 bits): Identifies the sending application endpoint.
+- Destination Port (16 bits): Identifies the receiving application endpoint.
+- Sequence Number (32 bits): Specifies the byte sequence number of the first data octet in this segment. In a SYN segment, it represents the Initial Sequence Number (ISN).
+- Acknowledgment Number (32 bits): Valid if the ACK flag is set. Contains the value of the next sequence number that the sender of the segment is expecting to receive (cumulative acknowledgment).
+- Data Offset / Header Length (4 bits): Number of 32-bit words in the TCP header, indicating where data begins.
+- Reserved (4 bits or 3 bits depending on ECN specifications): Set to zero.
+- Control Flags (9 bits):
+  - URG: Urgent pointer field is significant.
+  - ACK: Acknowledgment field is significant.
+  - PSH: Push function; asks receiver to push buffered data to application immediately.
+  - RST: Reset the connection.
+  - SYN: Synchronize sequence numbers to initiate a connection.
+  - FIN: No more data from sender; initiates connection termination.
+  - CWR and ECE: Explicit Congestion Notification flags.
+- Window Size (16 bits): The number of data octets beginning with the one indicated in the acknowledgment field which the sender of this segment is willing to accept (Receiver Advertised Window, rwnd).
+- Checksum (16 bits): Mandatory error detection covering the TCP header, TCP data payload, and a 96-bit IP pseudo-header.
+- Urgent Pointer (16 bits): Offset from sequence number indicating the location of urgent data if URG is set.
+- Options: Variable length (0 to 40 bytes), padded with zeros to a 32-bit boundary. Common options include Maximum Segment Size (MSS), Window Scale, Selective Acknowledgment (SACK), and Timestamps.
+
+## 3. TCP Connection Establishment (Three-Way Handshake)
+To establish a reliable connection, both endpoints must synchronize their Initial Sequence Numbers (ISNs). This is accomplished via a 3-way handshake:
+1. Step 1 (SYN): The client sends a segment with the SYN flag set, containing its chosen Initial Sequence Number (ISN_c). ACK flag is NOT set. Client enters SYN_SENT state.
+   Format: [SYN, Seq = ISN_c, Ack = 0]
+2. Step 2 (SYN-ACK): The server receives the SYN, allocates connection buffers and variables, and responds with a segment having both SYN and ACK flags set. The server sets its own ISN (ISN_s) and acknowledges the client's SYN by setting Ack = ISN_c + 1. Server enters SYN_RECEIVED state.
+   Format: [SYN, ACK, Seq = ISN_s, Ack = ISN_c + 1]
+3. Step 3 (ACK): The client receives the SYN-ACK and responds with an ACK segment. Seq = ISN_c + 1, Ack = ISN_s + 1. Client enters ESTABLISHED state. When server receives this ACK, it also transitions to ESTABLISHED state. User data may be attached to this third segment.
+   Format: [ACK, Seq = ISN_c + 1, Ack = ISN_s + 1]
+
+If a SYN arrives at an unopened port, the receiver responds with a segment containing the RST (Reset) flag to reject the connection attempt.
+
+## 4. TCP Connection Termination (Four-Way Handshake)
+TCP connections are full-duplex, meaning data can flow in both directions independently. Consequently, each direction must be shut down independently:
+1. Client sends FIN segment (Seq = u). Client enters FIN_WAIT_1 state.
+2. Server receives FIN, sends ACK segment (Ack = u + 1). Server enters CLOSE_WAIT state. Client receives ACK and enters FIN_WAIT_2 state. (At this stage, client cannot send data, but server can still send pending data).
+3. Once server finishes sending all remaining data, server sends its own FIN segment (Seq = w, Ack = u + 1). Server enters LAST_ACK state.
+4. Client receives server's FIN, responds with ACK (Ack = w + 1), and enters TIME_WAIT state. Server receives ACK and enters CLOSED state.
+5. Client remains in TIME_WAIT state for 2 * MSL (Maximum Segment Lifetime, typically 1 to 2 minutes) to ensure that the final ACK was delivered and to allow lingering duplicate segments in the network to expire before the same port pair can be reused.
+
+## 5. Flow Control: Sliding Window Protocol
+Flow control matches the sending rate to the reading rate of the receiving application. The receiver advertises a Receive Window (rwnd) in every TCP header:
+- rwnd = RcvBuffer - [LastByteRcvd - LastByteRead]
+- The sender guarantees that: LastByteSent - LastByteAcked <= rwnd.
+- If the receiver's application process is slow, RcvBuffer fills up and rwnd shrinks to 0 (Zero Window advertisement).
+- When rwnd = 0, the sender pauses transmission but periodically transmits 1-byte "Window Probe" segments to trigger ACK updates and discover when rwnd reopens, preventing deadlock.
+
+## 6. Congestion Control Algorithms (RFC 5681 / RFC 9293)
+Congestion control prevents sender nodes from overloading intermediate network links and router queues. The sender maintains a Congestion Window (cwnd). The effective window that determines transmission rate is:
+Effective_Window = min(cwnd, rwnd)
+
+TCP congestion control operates in four intertwined phases:
+1. Slow Start:
+   - Initial state. cwnd starts small (traditionally 1 to 10 MSS).
+   - For every ACK received, cwnd increases by 1 MSS. This results in exponential growth of cwnd per round-trip time (RTT): 1 -> 2 -> 4 -> 8 -> 16...
+   - Slow start continues until cwnd reaches the Slow Start Threshold (ssthresh) or packet loss occurs.
+2. Congestion Avoidance:
+   - Triggered when cwnd >= ssthresh.
+   - Growth changes from exponential to additive. For every RTT in which all segments are acknowledged, cwnd increases by 1 MSS (approximately 1/cwnd per incoming ACK). This creates linear growth: Additive Increase.
+3. Fast Retransmit:
+   - When a packet is lost, out-of-order segments arrive at the receiver.
+   - The receiver immediately generates a Duplicate ACK indicating the last in-order sequence number.
+   - Upon receiving 3 Duplicate ACKs (total 4 identical ACKs), the sender infers packet loss without waiting for the retransmission timeout (RTO) timer to expire, and immediately retransmits the missing segment.
+4. Fast Recovery:
+   - Instead of dropping cwnd to 1 MSS (which happens upon catastrophic RTO expiration), the sender sets ssthresh = cwnd / 2 and sets cwnd = ssthresh + 3 MSS (Multiplicative Decrease).
+   - cwnd continues in Congestion Avoidance once the missing segment is successfully acknowledged (AIMD: Additive Increase Multiplicative Decrease).

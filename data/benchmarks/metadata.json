@@ -1,0 +1,44 @@
+{
+  "dataset_name": "ReliQ Computer Networks Benchmark",
+  "version": "1.0.0",
+  "total_qa_pairs": 20,
+  "train_count": 14,
+  "val_count": 3,
+  "test_count": 3,
+  "split_ratio": "70% Train / 15% Val / 15% Test",
+  "categories": [
+    "Application Layer",
+    "Link & Network Layer",
+    "Network Architecture",
+    "Network Layer",
+    "Network Security",
+    "Transport Layer"
+  ],
+  "leakage_check_passed": true,
+  "train_ids": [
+    "cn_qa_002",
+    "cn_qa_005",
+    "cn_qa_006",
+    "cn_qa_007",
+    "cn_qa_010",
+    "cn_qa_011",
+    "cn_qa_012",
+    "cn_qa_013",
+    "cn_qa_014",
+    "cn_qa_015",
+    "cn_qa_016",
+    "cn_qa_018",
+    "cn_qa_019",
+    "cn_qa_020"
+  ],
+  "val_ids": [
+    "cn_qa_003",
+    "cn_qa_008",
+    "cn_qa_017"
+  ],
+  "test_ids": [
+    "cn_qa_001",
+    "cn_qa_004",
+    "cn_qa_009"
+  ]
+}

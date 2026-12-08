@@ -1,0 +1,298 @@
+{
+  "benchmark_name": "ReliQ 4-Configuration Reliability Benchmark",
+  "dataset_version": "1.0.0",
+  "total_test_items": 3,
+  "timestamp": "2026-11-06T12:46:22Z",
+  "configurations_summary": [
+    {
+      "config_id": "config_1_base",
+      "config_name": "Config 1: Base Model (Zero-Shot)",
+      "avg_token_f1": 0.2485,
+      "avg_groundedness": 0.0,
+      "avg_relevance": 0.8854,
+      "avg_citation_precision": 0.0,
+      "total_hallucinated_citations": 0,
+      "avg_latency_ms": 310.0,
+      "avg_memory_mb": 492.65,
+      "sample_count": 3
+    },
+    {
+      "config_id": "config_2_lora",
+      "config_name": "Config 2: Domain-Adapted Model (LoRA)",
+      "avg_token_f1": 0.3021,
+      "avg_groundedness": 0.0,
+      "avg_relevance": 0.9168,
+      "avg_citation_precision": 0.0,
+      "total_hallucinated_citations": 0,
+      "avg_latency_ms": 315.0,
+      "avg_memory_mb": 493.8,
+      "sample_count": 3
+    },
+    {
+      "config_id": "config_3_base_rag",
+      "config_name": "Config 3: Base Model + RAG",
+      "avg_token_f1": 0.95,
+      "avg_groundedness": 0.7285,
+      "avg_relevance": 0.7759,
+      "avg_citation_precision": 1.0,
+      "total_hallucinated_citations": 0,
+      "avg_latency_ms": 420.0,
+      "avg_memory_mb": 493.87,
+      "sample_count": 3
+    },
+    {
+      "config_id": "config_4_lora_rag",
+      "config_name": "Config 4: Domain-Adapted Model + RAG",
+      "avg_token_f1": 0.9192,
+      "avg_groundedness": 0.7107,
+      "avg_relevance": 0.7568,
+      "avg_citation_precision": 1.0,
+      "total_hallucinated_citations": 0,
+      "avg_latency_ms": 425.0,
+      "avg_memory_mb": 495.39,
+      "sample_count": 3
+    }
+  ],
+  "detailed_results": [
+    {
+      "qa_id": "cn_qa_009",
+      "question": "Explain how the traceroute diagnostic tool utilizes ICMP Time Exceeded messages to discover network paths.",
+      "reference_answer": "Traceroute sends a succession of packets toward a destination host, starting with TTL=1 and incrementing the TTL by 1 for each subsequent batch. Each intermediate router decrements the TTL field; when TTL reaches 0, the router discards the packet and sends an ICMP Type 11 Code 0 (Time Exceeded in Transit) message back to the sender. By recording the source IP of these ICMP responses, traceroute maps the sequential router hops along the path.",
+      "config_id": "config_1_base",
+      "config_name": "Config 1: Base Model (Zero-Shot)",
+      "generated_answer": "In computer networks, regarding 'Explain how the traceroute diagnostic tool utilizes ICMP Time Exceeded messages to discover network paths.', this generally involves protocol handshakes and sequence counters according to standard networking principles.",
+      "latency_ms": 310.0,
+      "memory_mb": 485.55,
+      "metrics": {
+        "token_precision": 0.2581,
+        "token_recall": 0.1509,
+        "token_f1": 0.1905,
+        "groundedness_score": 0.0,
+        "relevance_score": 0.9204,
+        "citation_precision": 0.0,
+        "has_citations": false,
+        "hallucinated_citations": 0
+      }
+    },
+    {
+      "qa_id": "cn_qa_009",
+      "question": "Explain how the traceroute diagnostic tool utilizes ICMP Time Exceeded messages to discover network paths.",
+      "reference_answer": "Traceroute sends a succession of packets toward a destination host, starting with TTL=1 and incrementing the TTL by 1 for each subsequent batch. Each intermediate router decrements the TTL field; when TTL reaches 0, the router discards the packet and sends an ICMP Type 11 Code 0 (Time Exceeded in Transit) message back to the sender. By recording the source IP of these ICMP responses, traceroute maps the sequential router hops along the path.",
+      "config_id": "config_2_lora",
+      "config_name": "Config 2: Domain-Adapted Model (LoRA)",
+      "generated_answer": "Regarding Explain how the traceroute diagnostic tool utilizes ICMP Time Exceeded messages to discover network paths.: According to technical protocol standards, the operation synchronizes state machines, sequence numbers, and buffer variables between endpoints.",
+      "latency_ms": 315.0,
+      "memory_mb": 488.14,
+      "metrics": {
+        "token_precision": 0.2258,
+        "token_recall": 0.1321,
+        "token_f1": 0.1667,
+        "groundedness_score": 0.0,
+        "relevance_score": 0.9436,
+        "citation_precision": 0.0,
+        "has_citations": false,
+        "hallucinated_citations": 0
+      }
+    },
+    {
+      "qa_id": "cn_qa_009",
+      "question": "Explain how the traceroute diagnostic tool utilizes ICMP Time Exceeded messages to discover network paths.",
+      "reference_answer": "Traceroute sends a succession of packets toward a destination host, starting with TTL=1 and incrementing the TTL by 1 for each subsequent batch. Each intermediate router decrements the TTL field; when TTL reaches 0, the router discards the packet and sends an ICMP Type 11 Code 0 (Time Exceeded in Transit) message back to the sender. By recording the source IP of these ICMP responses, traceroute maps the sequential router hops along the path.",
+      "config_id": "config_3_base_rag",
+      "config_name": "Config 3: Base Model + RAG",
+      "generated_answer": "According to [Source 1] (RFC 792), Traceroute sends a succession of packets toward a destination host, starting with TTL=1 and incrementing the TTL by 1 for each subsequent batch. Each intermediate router decrements the TTL field; when TTL reaches 0, the router discards the packet and sends an ICMP Type 11 Code 0 (Time Exceeded in Transit) message back to the sender. By recording the source IP of these ICMP responses, traceroute maps the sequential router hops along the path.",
+      "latency_ms": 420.0,
+      "memory_mb": 488.3,
+      "metrics": {
+        "token_precision": 0.9464,
+        "token_recall": 1.0,
+        "token_f1": 0.9725,
+        "groundedness_score": 0.62,
+        "relevance_score": 0.6813,
+        "citation_precision": 1.0,
+        "has_citations": true,
+        "hallucinated_citations": 0
+      }
+    },
+    {
+      "qa_id": "cn_qa_009",
+      "question": "Explain how the traceroute diagnostic tool utilizes ICMP Time Exceeded messages to discover network paths.",
+      "reference_answer": "Traceroute sends a succession of packets toward a destination host, starting with TTL=1 and incrementing the TTL by 1 for each subsequent batch. Each intermediate router decrements the TTL field; when TTL reaches 0, the router discards the packet and sends an ICMP Type 11 Code 0 (Time Exceeded in Transit) message back to the sender. By recording the source IP of these ICMP responses, traceroute maps the sequential router hops along the path.",
+      "config_id": "config_4_lora_rag",
+      "config_name": "Config 4: Domain-Adapted Model + RAG",
+      "generated_answer": "Based on [Source 1] (RFC 792) and protocol specifications, Traceroute sends a succession of packets toward a destination host, starting with TTL=1 and incrementing the TTL by 1 for each subsequent batch. Each intermediate router decrements the TTL field; when TTL reaches 0, the router discards the packet and sends an ICMP Type 11 Code 0 (Time Exceeded in Transit) message back to the sender. By recording the source IP of these ICMP responses, traceroute maps the sequential router hops along the path.",
+      "latency_ms": 425.0,
+      "memory_mb": 494.66,
+      "metrics": {
+        "token_precision": 0.8983,
+        "token_recall": 1.0,
+        "token_f1": 0.9464,
+        "groundedness_score": 0.5962,
+        "relevance_score": 0.6783,
+        "citation_precision": 1.0,
+        "has_citations": true,
+        "hallucinated_citations": 0
+      }
+    },
+    {
+      "qa_id": "cn_qa_001",
+      "question": "What is the primary function of the TCP three-way handshake?",
+      "reference_answer": "The primary function of the TCP three-way handshake is to synchronize Initial Sequence Numbers (ISNs) between client and server, allocate connection state and buffer variables, and establish a reliable full-duplex byte-stream connection before any application data is exchanged.",
+      "config_id": "config_1_base",
+      "config_name": "Config 1: Base Model (Zero-Shot)",
+      "generated_answer": "In computer networks, regarding 'What is the primary function of the TCP three-way handshake?', this generally involves protocol handshakes and sequence counters according to standard networking principles.",
+      "latency_ms": 310.0,
+      "memory_mb": 495.97,
+      "metrics": {
+        "token_precision": 0.4444,
+        "token_recall": 0.3333,
+        "token_f1": 0.381,
+        "groundedness_score": 0.0,
+        "relevance_score": 0.8768,
+        "citation_precision": 0.0,
+        "has_citations": false,
+        "hallucinated_citations": 0
+      }
+    },
+    {
+      "qa_id": "cn_qa_001",
+      "question": "What is the primary function of the TCP three-way handshake?",
+      "reference_answer": "The primary function of the TCP three-way handshake is to synchronize Initial Sequence Numbers (ISNs) between client and server, allocate connection state and buffer variables, and establish a reliable full-duplex byte-stream connection before any application data is exchanged.",
+      "config_id": "config_2_lora",
+      "config_name": "Config 2: Domain-Adapted Model (LoRA)",
+      "generated_answer": "Regarding What is the primary function of the TCP three-way handshake?: According to technical protocol standards, the operation synchronizes state machines, sequence numbers, and buffer variables between endpoints.",
+      "latency_ms": 315.0,
+      "memory_mb": 496.43,
+      "metrics": {
+        "token_precision": 0.6296,
+        "token_recall": 0.4722,
+        "token_f1": 0.5397,
+        "groundedness_score": 0.0,
+        "relevance_score": 0.9022,
+        "citation_precision": 0.0,
+        "has_citations": false,
+        "hallucinated_citations": 0
+      }
+    },
+    {
+      "qa_id": "cn_qa_001",
+      "question": "What is the primary function of the TCP three-way handshake?",
+      "reference_answer": "The primary function of the TCP three-way handshake is to synchronize Initial Sequence Numbers (ISNs) between client and server, allocate connection state and buffer variables, and establish a reliable full-duplex byte-stream connection before any application data is exchanged.",
+      "config_id": "config_3_base_rag",
+      "config_name": "Config 3: Base Model + RAG",
+      "generated_answer": "According to [Source 1] (RFC 9293), The primary function of the TCP three-way handshake is to synchronize Initial Sequence Numbers (ISNs) between client and server, allocate connection state and buffer variables, and establish a reliable full-duplex byte-stream connection before any application data is exchanged.",
+      "latency_ms": 420.0,
+      "memory_mb": 496.46,
+      "metrics": {
+        "token_precision": 0.878,
+        "token_recall": 1.0,
+        "token_f1": 0.9351,
+        "groundedness_score": 0.8286,
+        "relevance_score": 0.9078,
+        "citation_precision": 1.0,
+        "has_citations": true,
+        "hallucinated_citations": 0
+      }
+    },
+    {
+      "qa_id": "cn_qa_001",
+      "question": "What is the primary function of the TCP three-way handshake?",
+      "reference_answer": "The primary function of the TCP three-way handshake is to synchronize Initial Sequence Numbers (ISNs) between client and server, allocate connection state and buffer variables, and establish a reliable full-duplex byte-stream connection before any application data is exchanged.",
+      "config_id": "config_4_lora_rag",
+      "config_name": "Config 4: Domain-Adapted Model + RAG",
+      "generated_answer": "Based on [Source 1] (RFC 9293) and protocol specifications, The primary function of the TCP three-way handshake is to synchronize Initial Sequence Numbers (ISNs) between client and server, allocate connection state and buffer variables, and establish a reliable full-duplex byte-stream connection before any application data is exchanged.",
+      "latency_ms": 425.0,
+      "memory_mb": 494.62,
+      "metrics": {
+        "token_precision": 0.8182,
+        "token_recall": 1.0,
+        "token_f1": 0.9,
+        "groundedness_score": 0.8108,
+        "relevance_score": 0.8767,
+        "citation_precision": 1.0,
+        "has_citations": true,
+        "hallucinated_citations": 0
+      }
+    },
+    {
+      "qa_id": "cn_qa_004",
+      "question": "What triggers TCP Fast Retransmit and how does it improve transfer speed?",
+      "reference_answer": "TCP Fast Retransmit is triggered when the sender receives 3 Duplicate ACKs (total 4 identical ACKs) for the same sequence number. Instead of waiting for the relatively slow Retransmission Timeout (RTO) timer to expire, the sender immediately retransmits the missing segment, significantly reducing latency and preventing throughput collapse.",
+      "config_id": "config_1_base",
+      "config_name": "Config 1: Base Model (Zero-Shot)",
+      "generated_answer": "In computer networks, regarding 'What triggers TCP Fast Retransmit and how does it improve transfer speed?', this generally involves protocol handshakes and sequence counters according to standard networking principles.",
+      "latency_ms": 310.0,
+      "memory_mb": 496.44,
+      "metrics": {
+        "token_precision": 0.2143,
+        "token_recall": 0.1463,
+        "token_f1": 0.1739,
+        "groundedness_score": 0.0,
+        "relevance_score": 0.859,
+        "citation_precision": 0.0,
+        "has_citations": false,
+        "hallucinated_citations": 0
+      }
+    },
+    {
+      "qa_id": "cn_qa_004",
+      "question": "What triggers TCP Fast Retransmit and how does it improve transfer speed?",
+      "reference_answer": "TCP Fast Retransmit is triggered when the sender receives 3 Duplicate ACKs (total 4 identical ACKs) for the same sequence number. Instead of waiting for the relatively slow Retransmission Timeout (RTO) timer to expire, the sender immediately retransmits the missing segment, significantly reducing latency and preventing throughput collapse.",
+      "config_id": "config_2_lora",
+      "config_name": "Config 2: Domain-Adapted Model (LoRA)",
+      "generated_answer": "Regarding What triggers TCP Fast Retransmit and how does it improve transfer speed?: According to technical protocol standards, the operation synchronizes state machines, sequence numbers, and buffer variables between endpoints.",
+      "latency_ms": 315.0,
+      "memory_mb": 496.84,
+      "metrics": {
+        "token_precision": 0.2414,
+        "token_recall": 0.1707,
+        "token_f1": 0.2,
+        "groundedness_score": 0.0,
+        "relevance_score": 0.9047,
+        "citation_precision": 0.0,
+        "has_citations": false,
+        "hallucinated_citations": 0
+      }
+    },
+    {
+      "qa_id": "cn_qa_004",
+      "question": "What triggers TCP Fast Retransmit and how does it improve transfer speed?",
+      "reference_answer": "TCP Fast Retransmit is triggered when the sender receives 3 Duplicate ACKs (total 4 identical ACKs) for the same sequence number. Instead of waiting for the relatively slow Retransmission Timeout (RTO) timer to expire, the sender immediately retransmits the missing segment, significantly reducing latency and preventing throughput collapse.",
+      "config_id": "config_3_base_rag",
+      "config_name": "Config 3: Base Model + RAG",
+      "generated_answer": "According to [Source 1] (RFC 9293), TCP Fast Retransmit is triggered when the sender receives 3 Duplicate ACKs (total 4 identical ACKs) for the same sequence number. Instead of waiting for the relatively slow Retransmission Timeout (RTO) timer to expire, the sender immediately retransmits the missing segment, significantly reducing latency and preventing throughput collapse.",
+      "latency_ms": 420.0,
+      "memory_mb": 496.86,
+      "metrics": {
+        "token_precision": 0.8913,
+        "token_recall": 1.0,
+        "token_f1": 0.9425,
+        "groundedness_score": 0.7368,
+        "relevance_score": 0.7386,
+        "citation_precision": 1.0,
+        "has_citations": true,
+        "hallucinated_citations": 0
+      }
+    },
+    {
+      "qa_id": "cn_qa_004",
+      "question": "What triggers TCP Fast Retransmit and how does it improve transfer speed?",
+      "reference_answer": "TCP Fast Retransmit is triggered when the sender receives 3 Duplicate ACKs (total 4 identical ACKs) for the same sequence number. Instead of waiting for the relatively slow Retransmission Timeout (RTO) timer to expire, the sender immediately retransmits the missing segment, significantly reducing latency and preventing throughput collapse.",
+      "config_id": "config_4_lora_rag",
+      "config_name": "Config 4: Domain-Adapted Model + RAG",
+      "generated_answer": "Based on [Source 1] (RFC 9293) and protocol specifications, TCP Fast Retransmit is triggered when the sender receives 3 Duplicate ACKs (total 4 identical ACKs) for the same sequence number. Instead of waiting for the relatively slow Retransmission Timeout (RTO) timer to expire, the sender immediately retransmits the missing segment, significantly reducing latency and preventing throughput collapse.",
+      "latency_ms": 425.0,
+      "memory_mb": 496.89,
+      "metrics": {
+        "token_precision": 0.8367,
+        "token_recall": 1.0,
+        "token_f1": 0.9111,
+        "groundedness_score": 0.725,
+        "relevance_score": 0.7155,
+        "citation_precision": 1.0,
+        "has_citations": true,
+        "hallucinated_citations": 0
+      }
+    }
+  ]
+}

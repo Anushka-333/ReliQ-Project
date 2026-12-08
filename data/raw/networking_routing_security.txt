@@ -1,0 +1,67 @@
+# Computer Networks: Architecture, Routing Protocols, and Network Security
+
+## 1. Network Models: OSI 7-Layer vs TCP/IP 4-Layer Model
+The Open Systems Interconnection (OSI) reference model is a conceptual 7-layer framework:
+- Layer 7 - Application: User interface, protocol semantics (HTTP, DNS, SMTP, SSH).
+- Layer 6 - Presentation: Data formatting, encryption/decryption (TLS), compression.
+- Layer 5 - Session: Managing dialogues, token management, synchronization.
+- Layer 4 - Transport: Process-to-process delivery, segmentation, flow/congestion control (TCP, UDP). Data Unit: Segment.
+- Layer 3 - Network: Host-to-host routing, logical addressing (IPv4, IPv6, ICMP, OSPF, BGP). Data Unit: Packet / Datagram.
+- Layer 2 - Data Link: Hop-to-hop framing, MAC addressing, error detection via CRC (Ethernet, Wi-Fi 802.11, ARP). Data Unit: Frame.
+- Layer 1 - Physical: Transmission of raw unstructured bitstreams over transmission media (fiber, copper, radio). Data Unit: Bit.
+
+The practical Internet Architecture uses the TCP/IP 4-Layer Model:
+1. Application Layer (Combines OSI Layers 5, 6, 7).
+2. Transport Layer (Corresponds to OSI Layer 4).
+3. Internet Layer (Corresponds to OSI Layer 3).
+4. Network Access / Link Layer (Combines OSI Layers 1, 2).
+
+## 2. IP Addressing, Subnetting, CIDR, and NAT
+- IPv4 Addressing: 32 bits divided into 4 octets formatted in dotted decimal (e.g., `192.168.1.1`).
+- Historical Classful Addressing: Class A (/8), Class B (/16), Class C (/24), Class D (Multicast 224.0.0.0/4), Class E (Experimental). Highly inefficient.
+- Classless Inter-Domain Routing (CIDR, RFC 4632): Replaced classes with arbitrary prefix lengths using `/prefix` notation.
+  - Subnet Mask: A 32-bit sequence of contiguous 1s followed by contiguous 0s. Example: `/24` = `255.255.255.0`.
+  - Network Address: Logical AND between Host IP and Subnet Mask.
+  - Number of usable host addresses in a `/n` subnet = `2^(32 - n) - 2` (subtracting the Network Address and Broadcast Address).
+- Network Address Translation (NAT, RFC 3022) / Port Address Translation (PAT):
+  - Solves IPv4 address exhaustion by mapping an entire private LAN (RFC 1918 addresses: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) to a single public IP address using unique source port numbers in a NAT Translation Table.
+
+## 3. Unicast Routing Protocols: Distance Vector, Link State, and Path Vector
+
+### Distance Vector Routing (e.g., RIP RFC 2453)
+- Algorithm: Distributed Bellman-Ford algorithm.
+- Operation: Each router periodically broadcasts its entire routing table to directly connected immediate neighbors.
+- Metric: Hop count (maximum 15 hops; 16 signifies infinity/unreachable).
+- Problem — Count-to-Infinity & Routing Loops: When a link fails, neighbors bounce obsolete metrics back and forth.
+- Loop Prevention Mechanisms: Split Horizon (do not advertise a route back out the interface it was learned from), Poison Reverse (advertise dead route back with metric=16), and Hold-down Timers.
+
+### Link State Routing (e.g., OSPF RFC 2328)
+- Algorithm: Dijkstra's Shortest Path First (SPF) algorithm.
+- Operation: Routers do not share routing tables. Instead, each router floods Link-State Advertisements (LSAs) containing the status and cost of its attached links.
+- Global Topology: Every router in the same OSPF area builds an identical Link-State Database (LSDB) representing the complete network map, then independently runs Dijkstra's algorithm to compute the shortest path tree to all destinations.
+- Metric: Cost (inversely proportional to link bandwidth: Cost = 100 Mbps / Link Bandwidth).
+- Convergence: Extremely rapid, event-driven (LSAs sent only upon topology changes), loop-free.
+
+### Path Vector Routing (e.g., BGP-4 RFC 4271)
+- Scope: Inter-domain routing protocol connecting independent Autonomous Systems (AS) across the global Internet.
+- Algorithm: Rather than costs or hop counts, BGP advertises the entire sequence of Autonomous System numbers (AS-Path attribute) traversed to reach a prefix.
+- Loop Detection: If a router receives an advertisement containing its own AS number in the AS-Path, it discards the route immediately, making BGP inherently immune to count-to-infinity loops.
+- Policy-Based: Routing decisions are governed by business peering relationships (Customer-Provider, Peer-to-Peer) via Local Preference, MED, and community tags.
+
+## 4. Network Security: TLS 1.3 Cryptographic Handshake (RFC 8446)
+Transport Layer Security (TLS 1.3) protects TCP communications against eavesdropping, tampering, and message forgery.
+
+Key Differences from TLS 1.2:
+- Handshake Latency: Reduced from 2-RTT to 1-RTT (or 0-RTT session resumption).
+- Deprecated Insecure Algorithms: Removed RSA key exchange, CBC ciphers, SHA-1, RC4, MD5, and static Diffie-Hellman.
+- Perfect Forward Secrecy (PFS): Mandatory ephemeral Diffie-Hellman (ECDHE or DHE). Even if a server's long-term private RSA/ECDSA key is compromised in the future, past recorded sessions cannot be decrypted.
+
+Handshake Phases:
+1. ClientHello (1st flight): Client sends supported cipher suites (e.g., `TLS_AES_256_GCM_SHA384`), random nonce, supported TLS version, and proactively sends Ephemeral Diffie-Hellman Key Share(s) inside the `key_share` extension.
+2. ServerHello: Server selects the cipher suite, responds with its own ephemeral Diffie-Hellman key share, and server random. Both client and server immediately derive the master encryption secret.
+3. Encrypted Server Flight: All subsequent server messages are encrypted with the handshake key:
+   - EncryptedExtensions: Parameters not needed for key computation.
+   - Certificate: Server's X.509 digital certificate proving domain identity.
+   - CertificateVerify: Digital signature signed with server's private key over the handshake transcript.
+   - Finished: HMAC verifying transcript integrity.
+4. Client Finished: Client verifies certificate and signature, responds with its own Finished message. Application data can be transmitted immediately after 1 round trip.

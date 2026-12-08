@@ -1,0 +1,50 @@
+# RFC 826: Address Resolution Protocol (ARP) Specification
+
+## 1. Role and Problem Addressed by ARP
+The Address Resolution Protocol (ARP), defined in RFC 826, bridges the architectural gap between the Network Layer (Layer 3 Logical Addressing, e.g., IPv4) and the Data Link Layer (Layer 2 Physical Hardware Addressing, e.g., Ethernet MAC addresses).
+
+When a host wants to transmit an IP packet to another node on the same local subnet:
+- The network layer specifies the destination IPv4 address (32 bits).
+- The network interface card (NIC) requires a destination MAC address (48 bits / 6 octets) to build the Ethernet frame.
+- ARP dynamically resolves an IPv4 address to its corresponding physical MAC address without requiring manual static tables.
+
+## 2. ARP Message Format and Protocol Operation
+An ARP message is encapsulated directly within an Ethernet frame (EtherType = 0x0806). The ARP packet contains:
+- Hardware Type (16 bits): 1 for Ethernet.
+- Protocol Type (16 bits): 0x0800 for IPv4.
+- Hardware Address Length (8 bits): 6 (for 48-bit MAC address).
+- Protocol Address Length (8 bits): 4 (for 32-bit IPv4 address).
+- Operation / Opcode (16 bits):
+  - 1 = ARP Request.
+  - 2 = ARP Reply.
+- Sender Hardware Address (SHA, 48 bits): MAC address of sender.
+- Sender Protocol Address (SPA, 32 bits): IP address of sender.
+- Target Hardware Address (THA, 48 bits): All zeros in an ARP Request; populated with target's MAC in an ARP Reply.
+- Target Protocol Address (TPA, 32 bits): IP address being queried.
+
+## 3. Communication Workflow
+1. ARP Request (Broadcast):
+   - Host A wants to send data to Host B (IP_B) on the local LAN. Host A checks its local ARP cache.
+   - If IP_B is not present in the cache, Host A constructs an ARP Request:
+     - Opcode = 1, SPA = IP_A, SHA = MAC_A, TPA = IP_B, THA = 00:00:00:00:00:00.
+   - The Ethernet frame is broadcast to MAC `FF:FF:FF:FF:FF:FF`. Every switch floods the frame across all active ports.
+2. Reception & Processing:
+   - All hosts on the LAN receive the broadcast and inspect the TPA.
+   - Non-matching hosts quietly discard the packet.
+   - Host B sees its own IP in the TPA field, updates its ARP cache with Host A's mapping (IP_A -> MAC_A), and prepares an ARP Reply.
+3. ARP Reply (Unicast):
+   - Host B sends an ARP Reply directly back to Host A:
+     - Opcode = 2, SPA = IP_B, SHA = MAC_B, TPA = IP_A, THA = MAC_A.
+   - Delivered as an Ethernet unicast frame.
+   - Host A receives the reply, extracts MAC_B, and stores the mapping in its local ARP cache. Host A can now encapsulate pending IP packets into Ethernet frames directed to MAC_B.
+
+## 4. ARP Cache and Gratuitous ARP
+- ARP Cache: Operating systems maintain a table of resolved IP-to-MAC mappings. Cache entries have a finite Time-to-Live (TTL, typically 2 to 20 minutes) to dynamically adapt if network cards or IP assignments change.
+- Gratuitous ARP: An ARP request or reply where SPA == TPA (a host broadcasts its own IP address).
+  Purposes:
+  1. Duplicate IP Detection: If another machine responds, an IP address conflict exists on the LAN.
+  2. ARP Cache Refresh: Informs all switches and peers to update their ARP tables (essential in High Availability clustering and VRRP router failover).
+- Security Considerations (ARP Spoofing / Poisoning):
+  - ARP is stateless and unauthenticated; hosts accept unsolicited ARP replies.
+  - An attacker can send forged ARP responses claiming to possess the default gateway's IP address, redirecting LAN traffic through the attacker's machine (Man-in-the-Middle attack).
+  - Mitigation: Dynamic ARP Inspection (DAI) on managed switches and static ARP entries.
